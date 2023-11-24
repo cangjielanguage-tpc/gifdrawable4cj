@@ -1,0 +1,12 @@
+{
+  "cjc_version": "0.45.2",
+  "organization": "Cangjie_Library_Team",
+  "name": "gifdrawable4cj",
+  "description": "The decoder and encoder for toml file by Cangjie.",
+  "version": "0.0.1",
+  "requires": {},
+  "package_requires": {},
+  "foreign_requires": {},
+  "output_type": "dynamic",
+  "command_option": "-O2"
+}
