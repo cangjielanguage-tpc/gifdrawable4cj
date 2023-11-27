@@ -1,8 +1,8 @@
 {
   "cjc_version": "0.45.2",
-  "organization": "Cangjie_Library_Team",
+  "organization": "PLLab",
   "name": "gifdrawable4cj",
-  "description": "The decoder and encoder for toml file by Cangjie.",
+  "description": "parse GIF",
   "version": "0.0.1",
   "requires": {},
   "package_requires": {},

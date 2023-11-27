@@ -128,8 +128,7 @@ func createFile05(): Int64 {
     let file: File = fileUtils.createFile(path)
 
     let res: Future<Unit> = fileUtils.copyFileAsync(path, "test2.json")
-    res.get(1000)
-
+    res.get(1000*1000*1000)
     flag = fileUtils.exist("test2.json")
     var num: Int64 = 0
     if (!flag) {

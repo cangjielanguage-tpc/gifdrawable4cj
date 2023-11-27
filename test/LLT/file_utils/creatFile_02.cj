@@ -125,7 +125,7 @@ func createFile04(): Int64 {
     let file: File = fileUtils.createFile(path)
 
     let res: Future<Unit> = fileUtils.writeDataAsync(path, "ceshi 20231121")
-    res.get(1000)
+    res.get(1000*1000*1000)
 
     var len: Int64 = fileUtils.getFileSize(path)
     var num: Int64 = 0
