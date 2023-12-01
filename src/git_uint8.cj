@@ -22,7 +22,11 @@ public class UInt8TypedArray {
      */
     public init(data: Array<UInt8>, pos: Int64) {
         this.data = data
-        this.pos = pos
+        if (pos < 0) {
+            this.pos = 0
+        } else {
+            this.pos = pos
+        }
     }
 
     /**
