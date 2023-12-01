@@ -22,13 +22,19 @@ public class FileUtils {
 
     /**
      * Create file.
+     * Open the file in read-write mode. If the file does not exist, create the file with read-write permission.
      *
      * @Param src - Absolute path and file name of the file.
      * @Return Type of File, returns the file.
+     * Note: The created File object will default to opening the corresponding file.
+     *       After use, it is necessary to call the close function in a timely manner to close the file,
+     *       otherwise it will cause resource leakage.
      */
     public func createFile(path: String): File {
-        var file: File = File(path, OpenOption.Create(true))
-        return file
+        if (File.exists(path)) {
+            return File(path, OpenOption.Open(true, true))
+        }
+        return File(path, OpenOption.Create(true))
     }
 
     /**
@@ -83,6 +89,9 @@ public class FileUtils {
      *
      * @Param path - File absolute path.
      * @Return Type of File, return emptied files.
+     * Note: The cleared File object is opened by default.
+     *       After use, it is necessary to call the close function in a timely manner to close the file,
+     *       otherwise it may cause resource leakage.
      */
     public func clearFile(path: String): File {
         return File(path, OpenOption.Truncate(true))
@@ -161,6 +170,8 @@ public class FileUtils {
 
     /**
      * write data to path.
+     * Create a new file, if it already exists, it will be overwritten. The file has read and write permissions.
+     * After writing data to a file, the file will be closed.
      *
      * @Param path - File absolute path.
      * @Param data - The content of the file to be written.
@@ -171,12 +182,13 @@ public class FileUtils {
 
     /**
      * write data to path.
+     * Create a new file, if it already exists, it will be overwritten. The file has read and write permissions.
+     * After writing data to a file, the file will be closed.
      *
      * @Param path - File absolute path.
      * @Param data - The content of the file to be written.
      */
     public func writeNewFile(path: String, data: Array<Byte>): Unit {
-        this.createFile(path)
         this.writeFile(path, data)
     }
 

@@ -251,12 +251,12 @@ public class FileUtils {
     public static func getInstance(): FileUtils
 
     /**
-     * 新建文件
+     * 新建文件.
+     * 以读写方式打开文件，如果文件不存在，创建具备读写权限的文件。
      *
      * @参数 path 文件绝对路径及文件名
      * @返回值 File 返回创建的文件。
-     * @异常 FSException：如果路径指向的文件的上级目录不存在或文件已存在，则抛出异常
-     * @异常 IllegalArgumentException：如果文件路径为空字符串或包含空字符，则抛出异常
+     * 备注：创建的 File 对象会默认打开对应的文件，当使用结束后需要及时调用 close 函数关闭文件, 否则会造成资源泄露。
      */
     public func createFile(path: String): File
 
@@ -289,6 +289,7 @@ public class FileUtils {
      *
      * @参数 path 文件绝对路径
      * @返回值 File 清空后的文件对象
+     * 备注：清空的 File 对象会默认打开，当使用结束后需要及时调用 close 函数关闭文件, 否则会造成资源泄露。
      */
     public func clearFile(path: String): File
 
@@ -337,10 +338,11 @@ public class FileUtils {
     public func exist(path: String): Bool
 
     /**
-     * 创建文件并写入数据
-     *
+     * 创建文件并写入数据。
+     * 
      * @参数 path 文件绝对路径
      * @参数 data 要写入文件中的内容
+     * 备注：创建新文件，如果此文件已存在，则会将其覆盖。该文件具备读写权限。将数据写入文件后，会关闭该文件。
      */
     public func writeNewFile(path: String, data: String): Unit
 
@@ -349,6 +351,7 @@ public class FileUtils {
      *
      * @参数 path 文件绝对路径
      * @参数 data 要写入文件中的内容
+     * 备注：创建新文件，如果此文件已存在，则会将其覆盖。该文件具备读写权限。将数据写入文件后，会关闭该文件。
      */
     public func writeNewFile(path: String, data: Array<Byte>): Unit
 
