@@ -62,9 +62,9 @@ func createFile02(): Int64 {
         fileUtils.deleteFile(path)
     } catch (e: Exception){
         e.printStackTrace()
-        return 0
+        return 2
     }
-    return 2
+    return 0
 }
 
 
