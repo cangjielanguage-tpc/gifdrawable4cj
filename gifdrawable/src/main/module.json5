@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "gifdrawable",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}
