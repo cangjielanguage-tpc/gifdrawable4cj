@@ -8,13 +8,12 @@
 package gifdrawable.sparkmd5
 
 public class SparkMD5ArrayBuffer <: SparkMD5 {
-
-     var _buffer: Array<UInt8> = Array<UInt8>()
+    var _buffer: Array<UInt8> = Array<UInt8>()
 
     /**
      * Create a SparkMD5ArrayBuffer instance.
      */
-    public init() { }
+    public init() {}
 
     /**
      * Create a SparkMD5ArrayBuffer instance according to the parameters.
@@ -23,7 +22,7 @@ public class SparkMD5ArrayBuffer <: SparkMD5 {
      * @param length of Int64
      * @param hash of Array<Int32>
      */
-    public init(buff: Array<UInt8>, length: UInt64, hash: Array<Int32>){
+    public init(buff: Array<UInt8>, length: UInt64, hash: Array<Int32>) {
         this._buffer = buff
         this._length = length
         this._hash = hash
@@ -164,6 +163,4 @@ public class SparkMD5ArrayBuffer <: SparkMD5 {
         }
         return ret
     }
-
 }
-

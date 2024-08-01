@@ -15,9 +15,9 @@ package gifdrawable.parser
  * @return Type of Schema. Encapsulation and parsing of binary source data for dynamic graphs.
  */
 public func parseGIF(byteData: Array<UInt8>): Schema {
-  let stream: UInt8TypedArray = UInt8TypedArray(byteData, 0)
-  let schema: GIFSchema = GIFSchema()
-  return parse(stream, schema, schema, schema)
+    let stream: UInt8TypedArray = UInt8TypedArray(byteData, 0)
+    let schema: GIFSchema = GIFSchema()
+    return parse(stream, schema, schema, schema)
 }
 
 /**
@@ -101,7 +101,6 @@ public func decompressFrame(gceSchema: Schema, imageSchema: Schema, gct: Array<U
 
     var resultImage: GIFFrame = GIFFrame()
     if (!hasImageSchema) {
-        //logger.log(LogLevel.WARN,"gif frame does not have associated image.")
         return resultImage
     }
 
@@ -114,7 +113,7 @@ public func decompressFrame(gceSchema: Schema, imageSchema: Schema, gct: Array<U
     }
 
     resultImage.pixels = pixels
-    resultImage.dims = Dims (
+    resultImage.dims = Dims(
         width: Int32(image.descriptor_width),
         height: Int32(image.descriptor_height),
         top: Int32(image.descriptor_top),
@@ -148,7 +147,6 @@ public func decompressFrame(gceSchema: Schema, imageSchema: Schema, gct: Array<U
     return resultImage
 }
 
-
 /**
  * Parse the Schema structure and encapsulate it into a GIFFrame array.
  *
@@ -158,7 +156,6 @@ public func decompressFrame(gceSchema: Schema, imageSchema: Schema, gct: Array<U
  * @return Type of Array<GIFFrame>.
  */
 public func decompressFrames(parsedGif: GIFSchema, buildImagePatches: Bool): Array<GIFFrame> {
-
     let len: Int64 = parsedGif._frames.size
     if (len <= 0) {
         return Array<GIFFrame>()
@@ -172,16 +169,16 @@ public func decompressFrames(parsedGif: GIFSchema, buildImagePatches: Bool): Arr
 
     var i: Int64 = 0
     var schema: Schema = Schema()
-    while(i < len){
+    while (i < len) {
         let frame: Schema = frames[i]
         if (frame.getTypeCode() == 1 && (i + 1) < len) {
-            for (next in (i+1)..len) {
-            	if (frames[next].getTypeCode() == 4) {
-            		res.append(decompressFrame(frame, frames[i + 1], gct, buildImagePatches))
+            for (next in (i + 1)..len) {
+                if (frames[next].getTypeCode() == 4) {
+                    res.append(decompressFrame(frame, frames[i + 1], gct, buildImagePatches))
                     i++
                     index++
                     break
-            	}
+                }
             }
         } else if (frame.getTypeCode() == 4) {
             res.append(decompressFrame(schema, frame, gct, buildImagePatches))
@@ -191,4 +188,72 @@ public func decompressFrames(parsedGif: GIFSchema, buildImagePatches: Bool): Arr
     }
 
     return res.toArray()
+}
+
+/**
+ * Parse the dynamic graph binary array and encapsulate it as an Array<GIFFrame>.
+ *
+ * @param arraybuffer - Type of Array<UInt8>. GIF dynamic image binary source data..
+ * @param patchRule - Type of Option<Func>. Can allow users to manipulate pixels.
+ *
+ * @return Type of Array<GIFFrame>.
+ */
+public func parseBufferToFrame(arraybuffer: Array<UInt8>, patchRule: ?(Array<GIFFrame>) -> Array<GIFFrame>): Array<GIFFrame> {
+    let schema: Schema = parseGIF(arraybuffer)
+    let gif: GIFSchema = (schema as GIFSchema).getOrThrow()
+
+    let origins: Array<GIFFrame> = decompressFrames(gif, false)
+
+    match (patchRule) {
+        case Some(patchRuleFunc) =>
+            // If users have requirements for pixel operations, they can replace them themselves
+            return patchRuleFunc(origins)
+        case None => ()
+    }
+    return prePatchGIF(origins, Option<(GIFFrame) -> Array<UInt8>>.None)
+}
+
+/**
+ * Crop the pixels array according to its width and concatenate it according to special requirements [length unchanged, order changed].
+ *
+ * @param pixels - Type of Array<UInt8>. Pixel array data.
+ * @param width - Type of Int64. Crop pixel width.
+ *
+ * @return Type of Array<UInt8>. Cropped pixel array.
+ */
+public func deinterlace(pixels: Array<UInt8>, width: Int64): Array<UInt8> {
+    var newPixels: Array<UInt8> = Array<UInt8>(pixels.size, item: 0)
+    var rows: Int64 = pixels.size / width
+
+    var quyu: Int64 = pixels.size % width
+    if (quyu > 0) {
+        rows += 1
+    }
+
+    func cpRow(toRow: Int64, fromRow: Int64) {
+        var len: Int64 = ((fromRow + 1) * width) - (fromRow * width)
+        if (len > (pixels.size - (fromRow * width))) {
+            len = pixels.size - (fromRow * width)
+        }
+
+        let fromPixels: Array<UInt8> = pixels.slice(fromRow * width, len)
+        fromPixels.copyTo(newPixels, 0, toRow * width, len)
+    }
+
+    var offsets: Array<Int64> = [0, 4, 2, 1]
+    var steps: Array<Int64> = [8, 8, 4, 2]
+    var fromRow: Int64 = 0
+
+    for (pass in 0..4) {
+        var toRow: Int64 = offsets[pass]
+        while (toRow < rows) {
+            // Crop the pixels array according to its width and
+            // concatenate it according to special requirements [length unchanged, order changed]
+            cpRow(toRow, fromRow)
+            fromRow++
+            toRow += steps[pass]
+        }
+    }
+
+    return newPixels
 }

@@ -8,7 +8,7 @@
 package gifdrawable.parser
 
 /**
- * UInt8 array and position information 
+ * UInt8 array and position information
  */
 public class UInt8TypedArray {
     let data: Array<UInt8>
@@ -24,7 +24,7 @@ public class UInt8TypedArray {
 
     /**
      * Construction method
-     * 
+     *
      * @param data UInt8 array
      * @param pos Array position information
      */
@@ -60,16 +60,16 @@ public class UInt8TypedArray {
 
     /**
      * Get array data
-     * 
+     *
      * @return Array<UInt8> UInt8 array data
-     */    
+     */
     public func getData(): Array<UInt8> {
         return data
     }
 
     /**
      * Set current position
-     * 
+     *
      * @param pos Current position number
      */
     public func setPosition(pos: Int64): Unit {
@@ -78,7 +78,7 @@ public class UInt8TypedArray {
 
     /**
      * Get current position
-     * 
+     *
      * @return Int64 Current position number
      */
     public func getPosition(): Int64 {
@@ -94,7 +94,7 @@ public class GIFUnit8 {
 
     /**
      * Construction method
-     * 
+     *
      * @param buffer UInt8 array
      */
     public init(buffer: Array<UInt8>) {
@@ -112,7 +112,7 @@ public class GIFUnit8 {
 
     /**
      * Get current UInt8TypedArray instance
-     * 
+     *
      * @return UInt8TypedArray Current UInt8TypedArray instance
      */
     public func getStream(): UInt8TypedArray {
@@ -121,8 +121,9 @@ public class GIFUnit8 {
 
     /**
      * Read data for the next position
-     * 
+     *
      * @param stream UInt8TypedArray instance
+     *
      * @return UInt8 Data for the next position
      */
     public func readByte() {
@@ -137,9 +138,10 @@ public class GIFUnit8 {
 
     /**
      * Peek data at next position or specified offset position
-     * 
+     *
      * @param offset Specified offset position, the default value is 0
      * @param stream UInt8TypedArray instance
+     *
      * @return UInt8 Data for the next position
      */
     public func peekByte(offset!: Int64 = 0) {
@@ -152,9 +154,10 @@ public class GIFUnit8 {
 
     /**
      * Read data of a specified length
-     * 
+     *
      * @param length The length to be read
      * @param stream UInt8TypedArray instance
+     *
      * @return Array<UInt8> Data read
      */
     public func readBytes(length: Int64) {
@@ -169,9 +172,10 @@ public class GIFUnit8 {
 
     /**
      * Peek data of a specified length
-     * 
+     *
      * @param length The length to be peek
      * @param stream UInt8TypedArray instance
+     *
      * @return Array<UInt8> Data peek
      */
     public func peekBytes(length: Int64) {
@@ -187,9 +191,10 @@ public class GIFUnit8 {
 
     /**
      * Read data of a specified length and convert to string format
-     * 
+     *
      * @param length The length to be read
      * @param stream UInt8TypedArray instance
+     *
      * @return String Data read
      */
     public func readString(length: Int64) {
@@ -208,9 +213,10 @@ public class GIFUnit8 {
     /**
      * Read Unsigned format data
      * Synthesize two bytes of data into a 16 bit binary number
-     * 
+     *
      * @param littleEndian Is little endian(the meaning is low priority or small byte order)
      * @param stream UInt8TypedArray instance
+     *
      * @return UInt16 Data read
      */
     public func readUnsigned(littleEndian: Bool) {
@@ -228,15 +234,17 @@ public class GIFUnit8 {
 
     /**
      * Read array data
-     * 
+     *
      * @param byteSize The size of one read
      * @param totalFunc Func type, calculate the number of reads
      * @param stream UInt8TypedArray instance
      * @param result Schema instance currently being parsed
      * @param parent Schema instance parsed last time
+     *
      * @return Array<UInt8> Data read
      */
-    public func readArray(byteSize: Int64, totalFunc: (Schema) -> Int64, isImage!: Bool = false): (UInt8Stream, Schema, Schema) -> Array<UInt8> {
+    public func readArray(byteSize: Int64, totalFunc: (Schema) -> Int64, isImage!: Bool = false): (UInt8Stream, Schema,
+        Schema) -> Array<UInt8> {
         func readArrayR(stream: UInt8TypedArray, result: Schema, parent: Schema): Array<UInt8> {
             var total: Int64 = 0
             if (isImage) {
@@ -255,13 +263,14 @@ public class GIFUnit8 {
         }
         return readArrayR
     }
-    
+
     /**
      * Read every bit of a byte
-     * 
+     *
      * @param params Store starting position and cutting length in order, for example: Array<Int64>([0, 3, 3, 5])
      *               starting from 0, take 3 bits(0, 1, 2), from 3, take 5 bits(3, 4, 5, 6, 7, 8), 8 bits in total
      * @param stream UInt8TypedArray instance
+     *
      * @return Array<UInt8> Data read
      */
     public func readBits(params: Array<Int64>) {
@@ -293,10 +302,11 @@ public class GIFUnit8 {
     /**
      * Specify the start position and length to recombine into binary numbers
      * calculate the decimal value corresponding to binary
-     * 
+     *
      * @param bits Bit array to split
      * @param startIndex Start position
      * @param length Length to split
+     *
      * @return UInt8 Calculated value
      */
     public func subBitsTotal(bits: Array<UInt8>, startIndex: Int64, length: Int64) {

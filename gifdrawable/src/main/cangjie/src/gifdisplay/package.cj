@@ -18,7 +18,6 @@ internal import ohos.image.InitializationOptions
 internal import ohos.image.createPixelMap
 
 internal import ohos.ability.*
-//internal import ohos.window.*
 internal import ohos.resource_manager.*
 internal import ohos.bundle_manager.*
 internal import ohos.request.agent.Progress as AgentProgress
@@ -38,5 +37,3 @@ internal import std.math.*
 internal import std.sync.*
 internal import std.time.*
 internal import std.collection.*
-
-//internal import cj_res_gifdrawable.app

@@ -8,7 +8,6 @@
 package gifdrawable.sparkmd5
 
 public open class SparkMD5 {
-
     var _buff: String = ""
     var _length: UInt64 = 0
     var _hash: Array<Int32> = [1732584193, -271733879, -1732584194, 271733878]
@@ -16,7 +15,7 @@ public open class SparkMD5 {
     /**
      * Create a SparkMD5 instance.
      */
-    public init() { }
+    public init() {}
 
     /**
      * Create a SparkMD5 instance according to the parameters.
@@ -25,7 +24,7 @@ public open class SparkMD5 {
      * @param length of Int64
      * @param hash of Array<Int32>
      */
-    public init(buff: String, length: UInt64, hash: Array<Int32>){
+    public init(buff: String, length: UInt64, hash: Array<Int32>) {
         this._buff = buff
         this._length = length
         this._hash = hash
@@ -265,5 +264,4 @@ public open class SparkMD5 {
         }
         return ret
     }
-
 }

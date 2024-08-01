@@ -48,9 +48,9 @@ public class GIFFrame <: ToString {
      */
     public func toString(): String {
         return "GIFFrame = [(colorTable.size = ${colorTable.size}),  (delay = ${delay}), \n" +
-                        "(dims = ${dims.toString()}), \n" +
-                        "(disposalType = ${disposalType}), (pixels.size = ${pixels.size}), (transparentIndex = ${transparentIndex}), \n" +
-                        "(patch.size = ${patch.size},  (pixels.size = ${pixels.size}]\n"
+            "(dims = ${dims.toString()}), \n" +
+            "(disposalType = ${disposalType}), (pixels.size = ${pixels.size}), (transparentIndex = ${transparentIndex}), \n" +
+            "(patch.size = ${patch.size},  (pixels.size = ${pixels.size}]\n"
     }
 }
 
@@ -74,7 +74,7 @@ public class Dims <: ToString {
     /**
      * Create a Dims instance.
      */
-    public init(){}
+    public init() {}
 
     /**
      * Create a Dims instance based on parameters.

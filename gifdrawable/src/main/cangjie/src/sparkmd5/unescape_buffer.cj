@@ -37,13 +37,12 @@ public class UnescapeBuffer {
      */
     @OverflowWrapping
     public static func unescapeBuffer(s: String, decodeSpaces: Bool): Array<UInt32> {
-
         var isAsciiFlag: Bool = false
         if (s.isAscii()) {
             isAsciiFlag = true
         }
 
-        var runes:  Array<Rune> = s.toRuneArray()
+        var runes: Array<Rune> = s.toRuneArray()
         let len: Int64 = runes.size
         var out: Array<UInt32> = Array<UInt32>(len, item: 0)
 
@@ -70,7 +69,7 @@ public class UnescapeBuffer {
                 currentChar = UInt32(runes[index])
                 hexHigh = unhexTable[Int64(currentChar)]
                 if (!(hexHigh >= 0)) {
-                    out[outIndex] = 37     //37 == '%'
+                    out[outIndex] = 37 //37 == '%'
                     outIndex++
                     continue
                 } else {
@@ -78,12 +77,12 @@ public class UnescapeBuffer {
                     nextChar = UInt32(runes[index])
                     hexLow = unhexTable[Int64(nextChar)]
                     if (!(hexLow >= 0)) {
-                      out[outIndex] = 37     //37 == '%'
-                      outIndex++
-                      index--
+                        out[outIndex] = 37 //37 == '%'
+                        outIndex++
+                        index--
                     } else {
-                      hasHex = true
-                      currentChar = UInt32(hexHigh * 16 + hexLow)
+                        hasHex = true
+                        currentChar = UInt32(hexHigh * 16 + hexLow)
                     }
                 }
             }
@@ -103,6 +102,4 @@ public class UnescapeBuffer {
         }
         return out
     }
-
 }
-
