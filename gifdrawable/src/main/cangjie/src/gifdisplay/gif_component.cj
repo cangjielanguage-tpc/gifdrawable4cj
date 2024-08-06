@@ -6,7 +6,12 @@ package gifdrawable.gifdisplay
 import ohos.state_manage.*
 import ohos.state_macro_manage.*
 
-//@Concurrent
+/**
+ * Analyze GIF data
+ *
+ * @param buffer - Type of Array<UInt8>, The data array generated from GIF images
+ * @return Array<GIFFrame> - Analyze and generate an array of GIFFrame
+ */
 public func parseByTaskpool(buffer: Array<UInt8>): Array<GIFFrame> {
     let images: Array<GIFFrame> = parseBufferToFrame(buffer, Option<(Array<GIFFrame>) -> Array<GIFFrame>>.None)
     return images
@@ -17,49 +22,60 @@ public func parseByTaskpool(buffer: Array<UInt8>): Array<GIFFrame> {
  */
 @Component
 public class GIFComponent {
-    @Watch[watchModel] @Link var model: ControllerOptions
-    @Watch[watchAutoPlay] @Link var autoPlay: Bool
-    @Watch[watchResetGif] @Link var resetGif: Bool
+    @Watch[watchModel]
+    @Link
+    var model: ControllerOptions
+
+    @Watch[watchAutoPlay]
+    @Link
+    var autoPlay: Bool
+
+    @Watch[watchResetGif]
+    @Link
+    var resetGif: Bool
 
     var bindScroller: ?Bool = None
 
     private let canvasSettings: RenderingContextSettings = RenderingContextSettings(antialias: true)
     private let canvasContext: CanvasRenderingContext2D = CanvasRenderingContext2D(this.canvasSettings)
 
-    // 当前帧数位置
+    // Current frame position
     private var frameIndex: Int64 = 0
-    // gif的帧长度
+
+    // The frame length of GIF
     private var frameLength: Int64 = 0
 
-    // 当前用户设置组件宽
+    // The current user sets the component width
     @Link
     var canvasWidth: Float64 = 0.0
-    // 当前用户设置组件高
+
+    // The current user sets the component high
     @Link
     var canvasHeight: Float64 = 0.0
     private var lastWidth: Float64 = 0.0
     private var lastHeight: Float64 = 0.0
 
-    // 第一帧图片宽度
+    private var clearWidth: Float64 = 0.0
+    private var clearHeight: Float64 = 0.0
+
+    // Width of the first frame image
     private var g1Width: Float64 = 0.0
-    // 第一帧图片高度
+    // Height of the first frame image
     private var g1Height: Float64 = 0.0
 
-    // 定时器ID
-    //private var timerId: Int64 = 0
     private var timer: ?Timer = None
 
-    // 缩放 组件/图片 宽度比
+    // Components/Images Width ratio
     private var scaleW: Float64 = 1.0
-    // 缩放 组件/图片 高度比
+    // Components/Images Height ratio
     private var scaleH: Float64 = 1.0
 
-    // 完整gif播放时间
+    // Full GIF playback time
     private var gifLoopDuration: Int64 = 0
     private var startGifLoopTime: Int64 = 0
     private var endGifLoopTime: Int64 = 0
 
-    // 开始到指定位置的播放时间
+    // Play time from start to specified location
     private var gifPosFrameDuration: Int64 = 0
     private var startPosFrameTime: Int64 = 0
     private var endPosFrameTime: Int64 = 0
@@ -69,29 +85,29 @@ public class GIFComponent {
     private var firstDrawFlag: Bool = false
 
     func build() {
-        Canvas(this.canvasContext)
-          .width(canvasWidth)
-          .height(canvasHeight)
-          .onAreaChange({ oldValue, newValue =>
-//            this.canvasWidth = newValue.width
-//            this.canvasHeight = newValue.height
-            // 宽或者高为0,无需绘制
-            if (!(this.canvasWidth <= 0.0 || this.canvasHeight <= 0.0)) {
-                if ((this.canvasWidth != this.lastWidth || this.canvasHeight != this.lastHeight) || this.firstDrawFlag) {
-                    this.firstDrawFlag = false
-                    this.lastWidth = this.canvasWidth
-                    this.lastHeight = this.canvasHeight
-                    this.readyParseGIF()
+        Canvas(this.canvasContext).width(canvasWidth).height(canvasHeight).backgroundColor(0x555555).onAreaChange(
+            {
+                oldValue, newValue =>
+                clearWidth = newValue.width
+                clearHeight = newValue.height
+                if (!(this.canvasWidth <= 0.0 || this.canvasHeight <= 0.0)) {
+                    if ((this.canvasWidth != this.lastWidth || this.canvasHeight != this.lastHeight) || this.
+                        firstDrawFlag) {
+                        this.firstDrawFlag = false
+                        this.lastWidth = this.canvasWidth
+                        this.lastHeight = this.canvasHeight
+                        this.readyParseGIF()
+                    }
                 }
             }
-          })
-        .onReady({ =>
-            this.canvasReady = true
-            //if (this.onReadyNext) {
+        ).onReady(
+            {
+                =>
+                this.canvasReady = true
                 this.onReadyNext()
                 this.onReadyNext = funcUnitToUnit
-            //}
-        })
+            }
+        )
     }
 
     func watchAutoPlay(): Unit {
@@ -101,11 +117,10 @@ public class GIFComponent {
     }
 
     func watchResetGif(): Unit {
-        //clearTimeout(this.timerId)
         if (let Some(v) <- this.timer) {
             v.cancel()
         }
-        this.canvasContext.clearRect(0.0, 0.0, this.canvasWidth, this.canvasHeight)
+        this.canvasContext.clearRect(0.0, 0.0, clearWidth, clearHeight)
         this.frameIndex = 0
         this.gifPosFrameDuration = 0
         this.gifLoopDuration = 0
@@ -127,8 +142,6 @@ public class GIFComponent {
                 this.firstDrawFlag = true
             }
         } else {
-            // 宽高存在,可以直接绘制GIF
-            //this.runNextFunction((): Unit => this.readyParseGIF())
             this.runNextFunction(this.readyParseGIF)
         }
     }
@@ -143,27 +156,14 @@ public class GIFComponent {
 
     func onPageHide(): Unit {}
 
-    //func onBackPress(): Unit {}
-
     private func readyParseGIF(): Unit {
-
-        // 保证当前model存在,并且有帧数据 才会执行后续绘制
-        //if (!!!this.model || !!!this.model.getFrames() || !!!this.model.getFrames()[0])
         if (this.model.getFrames().size <= 0) {
             return
         }
 
-        // clear timeout
-        //clearTimeout(this.timerId)
         if (let Some(v) <- this.timer) {
             v.cancel()
         }
-
-        //重新加载绘制动画时先清空画布，防止动画重新重叠
-        //this.canvasContext.resetTransform()
-        this.canvasContext.setTransform(0, 0, 0, 0, 0, 0)
-        //this.canvasContext.clearRect(0, 0, this.canvasContext.width, this.canvasContext.height)
-        this.canvasContext.clearRect(0.0, 0.0, this.canvasWidth, this.canvasHeight)
 
         this.frameIndex = 0
         this.frameLength = this.model.getFrames().size
@@ -176,6 +176,13 @@ public class GIFComponent {
             this.g1Height = px2vp(this.model.getFrames()[0].dims.top) + px2vp(this.model.getFrames()[0].dims.height)
         }
 
+        clearWidth = max(clearWidth, max(canvasWidth, g1Width))
+        clearHeight = max(clearHeight, max(canvasHeight, g1Height))
+
+        // When reloading the animation, clear the canvas first to prevent the animation from overlapping again
+        this.canvasContext.setTransform(0, 0, 0, 0, 0, 0)
+        this.canvasContext.clearRect(0.0, 0.0, clearWidth, clearHeight)
+
         this.scaleW = this.canvasWidth / (this.g1Width * 1.0)
         this.scaleH = this.canvasHeight / (this.g1Height * 1.0)
 
@@ -187,18 +194,19 @@ public class GIFComponent {
     }
 
     /*
-     * 判断用户是否设置了直接展示第几帧画面。
+     * Determine whether the user has set up direct display of the Nth frame
      */
     private func isSeekTo(): Bool {
-        //if (this.model.getSeekTo() != null && this.model.getSeekTo() >= 0)
         if (this.model.getSeekTo() >= 0) {
-          return true
+            return true
         }
         return false
     }
 
     /*
-     * 绘制直接到第几帧方法，由于gif非第一帧数据可能是不全的，这里采用逐帧渲染的方式来绘制保证图像的完整性
+     * Directly drawing the Nth frame method
+     * Due to the possibility of incomplete GIF data outside of the first frame,
+     * a frame by frame rendering approach is adopted to ensure the integrity of the image
      */
     private func drawSeekToFrame(): Unit {
         this.autoPlay = false
@@ -229,31 +237,30 @@ public class GIFComponent {
     }
 
     private func renderFrames(): Unit {
-        // 保证model存在,并且帧数有数据
-        //if (!!!this.model || !!!this.model.getFrames())
         if (this.model.getFrames().size <= 0) {
             return
         }
         let start: Int64 = SystemDateTime.getTime()
         if (this.frameIndex == 0) {
-            // 如果是第一帧，我们只从开始渲染前记录时间
+            // If it's the first frame, we only record the time before starting rendering
             this.startPosFrameTime = start
             this.startGifLoopTime = start
         }
+
         // draw Frame
         this.drawFrame()
 
-        // 记录渲染结束时间点
+        // Record the end time of rendering
         let end: Int64 = SystemDateTime.getTime()
         let diff: Int64 = end - start
 
         if (this.autoPlay) {
-            //确保指定帧存在，用于动画重绘
-            //if (!!!this.model.getFrames()[this.frameIndex])
+            // Ensure that the specified frame exists for animation redraw
             if (this.model.getFrames().size <= this.frameIndex) {
                 return
             }
-            // 理论上该帧在屏幕上保留的时间
+
+            // In theory, the frame needs to be retained on the screen for a certain amount of time
             var stayTime: Int64 = this.model.getFrames()[this.frameIndex].delay
             if (this.model.getSpeedFactor() > 0) {
                 stayTime = this.model.getFrames()[this.frameIndex].delay / Int64(this.model.getSpeedFactor() * 1)
@@ -261,19 +268,21 @@ public class GIFComponent {
             if (this.model.getSpeedFactor() < 0) {
                 stayTime = this.model.getFrames()[this.frameIndex].delay * Int64(abs(this.model.getSpeedFactor()) * 1)
             }
-            // 减去程序执行消耗，剩余的准确延迟时间
+
+            // Subtracting program execution consumption, the remaining accurate delay time
             let delayTime: Int64 = Int64(max(0.0, floor(Float64(stayTime - diff))))
 
             this.endGifLoopTime = end
-            // 当前gif到第N帧,所对应的N渲染时间，和N-1的停留时间。（第一帧只有渲染时间没有停留时间）
+
+            // The current GIF to frame N corresponds to N rendering time and N-1 dwell time.
+            // The first frame only has rendering time and no dwell time
             let loopStayTime = this.endGifLoopTime - this.startGifLoopTime
             this.startGifLoopTime = end
 
-            // 整个gif累计的时长
+            // The cumulative duration of the entire GIF
             this.gifLoopDuration += loopStayTime
 
-            // 返回gif一次循环结束回调，并且把当前循环的时间给出
-            //if ((this.frameIndex == (this.frameLength - 1)) && this.model.getLoopFinish()) {
+            // Return the GIF as a callback at the end of one loop, and provide the current loop time
             if (this.frameIndex == (this.frameLength - 1)) {
                 this.model.getLoopFinish()(this.gifLoopDuration)
                 this.gifLoopDuration = 0
@@ -281,15 +290,16 @@ public class GIFComponent {
 
             if (this.frameIndex < this.model.getPosition()) {
                 this.endPosFrameTime = end
-                // 当前gif到第N帧,所对应的N渲染时间，和N-1的停留时间。（第一帧只有渲染时间没有停留时间）
+
+                // The current GIF to frame N corresponds to N rendering time and N-1 dwell time.
+                // The first frame only has rendering time and no dwell time
                 let posStayTime = this.endPosFrameTime - this.startPosFrameTime
                 this.startPosFrameTime = end
 
-                // 在position中累计的时长
+                // Accumulated duration in position
                 this.gifPosFrameDuration += posStayTime
             }
 
-            //if (this.frameIndex == (this.model.getPosition() - 1) && this.model.getPositionFinish()) {
             if (this.frameIndex == (this.model.getPosition() - 1)) {
                 this.model.getPositionFinish()(this.gifPosFrameDuration)
                 this.gifPosFrameDuration = 0
@@ -301,27 +311,20 @@ public class GIFComponent {
                 this.frameIndex = 0
             }
 
-            //this.timerId = setTimeout(() => {
-            //    this.renderFrames()
-            //}, delayTime)
             let millisecond: Duration = Duration.millisecond * delayTime
-            this.timer = Timer.once(millisecond, { => this.renderFrames() })
+            this.timer = Timer.once(millisecond, {=> this.renderFrames()})
         }
     }
 
     private func drawFrame(): Unit {
-        // 保证model存在,并且帧数有数据
-        //if (!!!this.model || !!!this.model.getFrames())
         if (this.model.getFrames().size <= 0) {
             return
         }
-        // get current frame
-        //let frame: GIFFrame = this.model.getFrames()[this.frameIndex]
-        //if (!frame || !this.canvasContext) {
+
         if (this.frameIndex >= this.model.getFrames().size) {
-            // 数据保护，绘制保护
             return
         }
+
         let frame: GIFFrame = this.model.getFrames()[this.frameIndex]
 
         if (let Some(v) <- frame.drawPixelMap) {
@@ -329,30 +332,32 @@ public class GIFComponent {
         }
     }
 
-    // 具体绘制过程
+    // Specific drawing process
     private func canvasDrawPixelMap(frame: GIFFrame, pixelmap: PixelMap) {
         if (this.model.getOpenHardware()) {
-//            this.canvasContext.clearRect(0.0, 0.0, this.canvasWidth, this.canvasHeight)
+            this.canvasContext.clearRect(0.0, 0.0, clearWidth, clearHeight)
             this.preScaleType()
-            this.canvasContext.drawImage(pixelmap, px2vp(frame.dims.left), px2vp(frame.dims.top))
+            this.canvasContext.drawImage(pixelmap, 0.0, 0.0)
         } else {
             var disposal: Int32 = 0
-            // disposal value is from preFrame
             if (this.frameIndex >= 1) {
-                let preFrame: GIFFrame = this.model.getFrames()[this.frameIndex-1]
+                let preFrame: GIFFrame = this.model.getFrames()[this.frameIndex - 1]
                 disposal = preFrame.disposalType
             }
             let DISPOSE_RestoreBackground: Int32 = 2
-            if (disposal == DISPOSE_RestoreBackground) {
-                this.canvasContext.clearRect(0.0, 0.0, px2vp(frame.dims.left) + px2vp(frame.dims.width), px2vp(frame.dims.top) + px2vp(frame.dims.height))
+            if (disposal == DisposalType.RESTOREBACKGROUND.getIntValue()) {
+                this.canvasContext.clearRect(0.0, 0.0, px2vp(frame.dims.left) + px2vp(frame.dims.width),
+                    px2vp(frame.dims.top) + px2vp(frame.dims.height))
             }
-            this.preScaleType()
-            this.canvasContext.drawImage(pixelmap, px2vp(frame.dims.left), px2vp(frame.dims.top))
+            if (this.model.getFrames()[frameIndex].disposalType == DisposalType.PREVIOUSSTATUS.getIntValue()) {
+            } else {
+                this.preScaleType()
+                this.canvasContext.drawImage(pixelmap, px2vp(frame.dims.left), px2vp(frame.dims.top))
+            }
         }
     }
 
     private func drawFIT_START(): Unit {
-        //let minScale = this.scaleW >= this.scaleH ? this.scaleH : this.scaleW
         let minScale = if (this.scaleW >= this.scaleH) {
             this.scaleH
         } else {
@@ -362,35 +367,41 @@ public class GIFComponent {
     }
 
     private func drawFIT_END(): Unit {
-        //let minScale = this.scaleW >= this.scaleH ? this.scaleH : this.scaleW
         let minScale = if (this.scaleW >= this.scaleH) {
             this.scaleH
         } else {
             this.scaleW
         }
         this.canvasContext.setTransform(minScale, 0.0, 0.0, minScale, 0.0, 0.0)
-        this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 1.0), (this.canvasHeight - this.g1Height * minScale) / (minScale * 1.0))
+        this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 1.0),
+            (this.canvasHeight - this.g1Height * minScale) / (minScale * 1.0))
     }
 
     private func drawFIT_CENTER(): Unit {
-        //let minScale = this.scaleW >= this.scaleH ? this.scaleH : this.scaleW
         let minScale = if (this.scaleW >= this.scaleH) {
             this.scaleH
         } else {
             this.scaleW
         }
         this.canvasContext.setTransform(minScale, 0.0, 0.0, minScale, 0.0, 0.0)
-        this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 2.0), (this.canvasHeight - this.g1Height * minScale) / (minScale * 2.0))
+        this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 2.0),
+            (this.canvasHeight - this.g1Height * minScale) / (minScale * 2.0))
     }
 
     private func drawCENTER(): Unit {
-        this.canvasContext.setTransform(1.0, 0.0, 0.0, 1.0, (this.canvasWidth - this.g1Width) / (2.0), (this.canvasHeight - this.g1Height) / (2.0))
+        this.canvasContext.setTransform(1.0, 0.0, 0.0, 1.0, (this.canvasWidth - this.g1Width) / (2.0),
+            (this.canvasHeight - this.g1Height) / (2.0))
     }
 
     private func drawCENTER_CROP(): Unit {
-        let maxScale = if (this.scaleW >= this.scaleH) { this.scaleW } else { this.scaleH }
+        let maxScale = if (this.scaleW >= this.scaleH) {
+            this.scaleW
+        } else {
+            this.scaleH
+        }
         this.canvasContext.setTransform(maxScale, 0.0, 0.0, maxScale, 0.0, 0.0)
-        this.canvasContext.translate((this.canvasWidth - this.g1Width * maxScale) / (maxScale * 2.0), (this.canvasHeight - this.g1Height * maxScale) / (maxScale * 2.0))
+        this.canvasContext.translate((this.canvasWidth - this.g1Width * maxScale) / (maxScale * 2.0),
+            (this.canvasHeight - this.g1Height * maxScale) / (maxScale * 2.0))
     }
 
     private func drawFIT_XY(): Unit {
@@ -398,13 +409,23 @@ public class GIFComponent {
     }
 
     private func drawCENTER_INSIDE(): Unit {
-        let minScale = if (this.scaleW >= this.scaleH) { this.scaleH } else { this.scaleW }
-        if (minScale < 1.0) {
-            let minScale = if (this.scaleW >= this.scaleH) { this.scaleH } else { this.scaleW }
-            this.canvasContext.setTransform(minScale, 0.0, 0.0, minScale, 0.0, 0.0)
-            this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 2.0), (this.canvasHeight - this.g1Height * minScale) / (minScale * 2.0))
+        let minScale = if (this.scaleW >= this.scaleH) {
+            this.scaleH
         } else {
-            this.canvasContext.setTransform(1.0, 0.0, 0.0, 1.0, (this.canvasWidth - this.g1Width) / (2.0), (this.canvasHeight - this.g1Height) / (2.0))
+            this.scaleW
+        }
+        if (minScale < 1.0) {
+            let minScale = if (this.scaleW >= this.scaleH) {
+                this.scaleH
+            } else {
+                this.scaleW
+            }
+            this.canvasContext.setTransform(minScale, 0.0, 0.0, minScale, 0.0, 0.0)
+            this.canvasContext.translate((this.canvasWidth - this.g1Width * minScale) / (minScale * 2.0),
+                (this.canvasHeight - this.g1Height * minScale) / (minScale * 2.0))
+        } else {
+            this.canvasContext.setTransform(1.0, 0.0, 0.0, 1.0, (this.canvasWidth - this.g1Width) / (2.0),
+                (this.canvasHeight - this.g1Height) / (2.0))
         }
     }
 

@@ -10,7 +10,6 @@ package gifdrawable.parser
 type UInt8Stream = UInt8TypedArray
 
 public open class Schema <: ToString {
-
     var framesArray: ArrayList<Schema> = ArrayList<Schema>()
 
     /**
@@ -23,7 +22,9 @@ public open class Schema <: ToString {
      *
      * @return Type of String, converted String.
      */
-    public open func toString(): String { "[Schema]" }
+    public open func toString(): String {
+        "[Schema]"
+    }
 
     /**
      * Parse the data in the binary stream of gif according to the data processing method in the current schema's actual type.
@@ -34,8 +35,7 @@ public open class Schema <: ToString {
      */
     public open func parse(mStream: UInt8TypedArray, result: Schema, parent: Schema): Unit {
         let str: String = "[Schema:parse]: mStream.size = ${mStream.size}, " +
-                    "result.getTypeCode() = ${result.getTypeCode()}, parent.getTypeCode() = ${parent.getTypeCode()}"
-        //logger.log(LogLevel.INFO, str)
+            "result.getTypeCode() = ${result.getTypeCode()}, parent.getTypeCode() = ${parent.getTypeCode()}"
     }
 
     /**
@@ -47,7 +47,6 @@ public open class Schema <: ToString {
         return -1
     }
 }
-
 
 public class GIFSchema <: Schema {
     let TYPT_CODE: Int8 = 0
@@ -95,8 +94,7 @@ public class GIFSchema <: Schema {
      * @return Type of String, converted String.
      */
     public func toString(): String {
-        var str: String = "\n[0-GIFSchema] = " +
-            "{frames.size: ${_frames.size}}, \n" +
+        var str: String = "\n[0-GIFSchema] = " + "{frames.size: ${_frames.size}}, \n" +
             "{header_signature: ${header_signature}}, {header_version: ${header_version}}, \n" +
             "{lsd_width: ${lsd_width}}, {lsd_height: ${lsd_height}}, \n" +
             "{lsd_gct_exists: ${lsd_gct_exists}}, {lsd_gct_resolution: ${lsd_gct_resolution}}, {lsd_gct_sort: ${lsd_gct_sort}}, {lsd_gct_size: ${lsd_gct_size}}, \n" +
@@ -159,7 +157,8 @@ public class GIFSchema <: Schema {
         lsd_pixelAspectRatio = ratioFunc(mStream)
 
         var gctFunc: (UInt8Stream, Schema, Schema) -> Array<UInt8> = mUnit8.readArray(3, totalOrFunc, isImage: false)
-        let conditional_inside: (UInt8Stream, Schema, Schema) -> Unit = conditional(gctFunc, conditionFunc_gct, isImage: false)
+        let conditional_inside: (UInt8Stream, Schema, Schema) -> Unit = conditional(gctFunc, conditionFunc_gct,
+            isImage: false)
         conditional_inside(mStream, result, parent)
 
         let schemas: Array<UInt8> = [1, 2, 3, 4, 5]
@@ -168,7 +167,6 @@ public class GIFSchema <: Schema {
         loop_inside(mStream, this)
 
         this._frames = this.framesArray.toArray()
-
     }
 
     func totalOrFunc(result: Schema): Int64 {
@@ -176,6 +174,7 @@ public class GIFSchema <: Schema {
         var total: Int64 = Int64(exp2(Float64(resultSchema.lsd_gct_size + 1)))
         return total
     }
+
     func conditionFunc_gct(result: Schema): Bool {
         if (result.getTypeCode() == 0) {
             let resultSchema: GIFSchema = (result as GIFSchema).getOrThrow()
@@ -183,6 +182,7 @@ public class GIFSchema <: Schema {
         }
         return false
     }
+
     func continueFunc_loop(stream: UInt8Stream): Bool {
         let peekByteFunc: (UInt8Stream) -> UInt8 = mUnit8.peekByte()
         var nextCode: UInt8 = peekByteFunc(stream)
@@ -274,8 +274,7 @@ class GCESchema <: Schema {
      * @return Type of String, converted String.
      */
     public func toString(): String {
-        return "\n[1-GCESchema] = " +
-            "{gce_codes: ${gce_codes}}, {gce_byteSize: ${gce_byteSize}}, \n" +
+        return "\n[1-GCESchema] = " + "{gce_codes: ${gce_codes}}, {gce_byteSize: ${gce_byteSize}}, \n" +
             "{gce_extras_future: ${gce_extras_future}}, {gce_extras_disposal: ${gce_extras_disposal}}, {gce_extras_userInput: ${gce_extras_userInput}}, {gce_extras_transparentColorGiven: ${gce_extras_transparentColorGiven}}, \n" +
             "{gce_delay: ${gce_delay}}, {gce_transparentColorIndex: ${gce_transparentColorIndex}}, \n" +
             "{gce_terminator: ${gce_terminator}}}\n"
@@ -317,7 +316,7 @@ class GCESchema <: Schema {
 
         this.gce_extras_future = bitArray[0]
 
-        this.gce_extras_disposal  = bitArray[1]
+        this.gce_extras_disposal = bitArray[1]
 
         if (bitArray[2] == 0) {
             this.gce_extras_userInput = false
@@ -408,8 +407,7 @@ public class ImageSchema <: Schema {
      * @return Type of String, converted String.
      */
     public func toString(): String {
-        return "\n[4-ImageSchema] = " +
-            "{image_code: ${image_code}}, \n" +
+        return "\n[4-ImageSchema] = " + "{image_code: ${image_code}}, \n" +
             "{descriptor_left: ${descriptor_left}}, {descriptor_top: ${descriptor_top}}, {descriptor_width: ${descriptor_width}}, {descriptor_height: ${descriptor_height}}, \n" +
             "{descriptor_lct_exists: ${descriptor_lct_exists}}, {descriptor_lct_interlaced: ${descriptor_lct_interlaced}}, {descriptor_lct_sort: ${descriptor_lct_sort}}, {descriptor_lct_future: ${descriptor_lct_future}}, {descriptor_lct_size: ${descriptor_lct_size}}, \n" +
             "{lct.size: ${_lct.size}}, \n" +
@@ -424,7 +422,6 @@ public class ImageSchema <: Schema {
      * @param str - Type of Schema, Last parsed schema object.
      */
     public func parse(mStream: UInt8TypedArray, result: Schema, parent: Schema): Unit {
-
         this.mUnit8 = GIFUnit8(mStream)
         this.mStream = mStream
 
@@ -482,7 +479,8 @@ public class ImageSchema <: Schema {
         this.descriptor_lct_size = bitArray[4]
 
         var lctFunc: (UInt8Stream, Schema, Schema) -> Array<UInt8> = mUnit8.readArray(3, totalOrFunc, isImage: true)
-        let conditional_inside: (UInt8Stream, Schema, Schema) -> Unit = conditional(lctFunc, conditionFunc_lct, isImage: true)
+        let conditional_inside: (UInt8Stream, Schema, Schema) -> Unit = conditional(lctFunc, conditionFunc_lct,
+            isImage: true)
 
         conditional_inside(mStream, result, parent)
 
@@ -551,8 +549,7 @@ class TextSchema <: Schema {
      * @return Type of String, converted String.
      */
     public func toString(): String {
-        return "\n[4-ImageSchema] = " +
-            "{text_codes.size: ${text_codes.size}}, {text_blockSize: ${text_blockSize}}, \n" +
+        return "\n[4-ImageSchema] = " + "{text_codes.size: ${text_codes.size}}, {text_blockSize: ${text_blockSize}}, \n" +
             "{text_preData.size: ${text_preData.size}}, {text_blocks.size: ${text_blocks.size}}\n\n\n"
     }
 
@@ -564,7 +561,6 @@ class TextSchema <: Schema {
      * @param str - Type of Schema, Last parsed schema object.
      */
     public func parse(mStream: UInt8TypedArray, result: Schema, parent: Schema): Unit {
-
         this.mUnit8 = GIFUnit8(mStream)
         this.mStream = mStream
 
@@ -625,8 +621,7 @@ class ApplicationSchema <: Schema {
      * @return Type of String, converted String.
      */
     public func toString(): String {
-        return "\n[2-ApplicationSchema] = " +
-            "{application_codes.size: ${application_codes.size}}, \n" +
+        return "\n[2-ApplicationSchema] = " + "{application_codes.size: ${application_codes.size}}, \n" +
             "{application_blockSize: ${application_blockSize}}, {application_id: ${application_id}}, \n" +
             "{application_blocks.size: ${application_blocks.size}\n"
     }
@@ -682,7 +677,6 @@ class ApplicationSchema <: Schema {
     public func getTypeCode(): Int8 {
         return TYPT_CODE
     }
-
 }
 
 class CommentSchema <: Schema {

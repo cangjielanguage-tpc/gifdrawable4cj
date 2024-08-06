@@ -18,7 +18,6 @@ package gifdrawable.parser
  */
 @OverflowWrapping
 public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Array<UInt8> {
-
     var MAX_STACK_SIZE: Int64 = 4096
     var nullCode: Int64 = -1
     var npix: Int64 = pixelCount
@@ -135,5 +134,3 @@ public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Arra
 
     return dstPixels
 }
-
-

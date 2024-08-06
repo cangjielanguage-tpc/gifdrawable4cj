@@ -7,23 +7,20 @@ package gifdrawable.gifdisplay
 /**
  * Customize component configurations
  */
-//@Observed
 public class ControllerOptions {
-    // gif帧
     private var frames: Array<GIFFrame> = Array<GIFFrame>()
-    // gif遍历结束回调
+    // End callback after playing GIF once in its entirety
     private var loopFinish: (Option<Int64>) -> Unit = funcOptionInt64ToUnit
-    // 从1-第N帧position
+    // The position of the frame, starting from 1
     private var position: Int64 = -1
-    // gif 从0-某一帧position回调
+    // The position of the frame, starting from 0
     private var positionFinish: (Option<Int64>) -> Unit = funcOptionInt64ToUnit
-    // scaleType
     private var scaleType: ScaleType = ScaleType.FIT_START
-    // speed 速率因子 设置为2就是2倍速运行动画
+    // Rate factor, Setting it to 2 means running the animation at 2x speed
     private var speedFactor: Int32 = -1
-    // 跳转至某一帧
+    // Record jumping to N frames
     private var seekTo: Int64 = -1
-    // 开启硬解码能力
+    // Enable hard decoding capability
     private var openHardware: Bool = false
 
     /**
@@ -38,7 +35,7 @@ public class ControllerOptions {
      * @param readyRender - A callback function that prepares the work before rendering.
      */
     public func loadBuffer(buffer: Array<UInt8>, readyRender: (err: Option<String>) -> Unit): Unit {
-        if (buffer.size <=0 ) {
+        if (buffer.size <= 0) {
             readyRender("read file error!")
             return
         }
@@ -54,7 +51,7 @@ public class ControllerOptions {
             let imageFrames: Array<GIFFrame> = parseByTaskpool(buffer)
             let pixelMaps: Array<PixelMap> = this.createPixelMapAll(imageFrames)
             if (pixelMaps.size == imageFrames.size) {
-                for (i in 0 .. imageFrames.size) {
+                for (i in 0..imageFrames.size) {
                     let frame: GIFFrame = imageFrames[i]
                     frame.drawPixelMap = pixelMaps[i]
                 }
@@ -72,9 +69,10 @@ public class ControllerOptions {
         }
     }
 
+    /**
+     * Hard decoding process
+     */
     private func useHardwareParse(buffer: Array<UInt8>, readyRender: (Option<String>) -> Unit): Unit {
-        // 硬解码流程
-        //this.frames = Array<GIFFrame>()
         let imageSource = createImageSource(buffer)
         let decodeOpts: DecodingOptions = DecodingOptions(
             sampleSize: 1,
@@ -88,7 +86,7 @@ public class ControllerOptions {
                 this.frames = Array<GIFFrame>(pixelList.size, item: GIFFrame())
                 let pixelmap: PixelMap = pixelList[0]
                 let imageInfo: ImageInfo = pixelmap.getImageInfo()
-                for (i in 0 .. pixelList.size) {
+                for (i in 0..pixelList.size) {
                     let frame = GIFFrame()
                     this.frames[i] = frame
                     frame.drawPixelMap = pixelList[i]
@@ -98,7 +96,6 @@ public class ControllerOptions {
                     } else {
                         frame.delay = Int64(delayTimes[delayTimes.size - 1])
                     }
-                    //this.frames.push(frame)
                 }
                 imageSource.Release()
                 readyRender(None)
@@ -123,6 +120,7 @@ public class ControllerOptions {
      * Enable or disable the hard decoding capability.
      *
      * @param open - Enable or disable the hard decoding capability.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setOpenHardware(open: Bool): ControllerOptions {
@@ -143,6 +141,7 @@ public class ControllerOptions {
      * Set the parse image data frame collection.
      *
      * @param images - A collection of parse image data frames to set.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setFrames(images: Option<Array<GIFFrame>>): ControllerOptions {
@@ -165,6 +164,7 @@ public class ControllerOptions {
      * Sets the callback method for the loop to end the last frame.
      *
      * @param fn - To set the callback method for the loop that ends the last frame.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setLoopFinish(fn: (Option<Int64>) -> Unit): ControllerOptions {
@@ -186,6 +186,7 @@ public class ControllerOptions {
      *
      * @param position - the frame position.
      * @param fn - callback method.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setPositionFinish(position: Int64, fn: (Option<Int64>) -> Unit): ControllerOptions {
@@ -207,6 +208,7 @@ public class ControllerOptions {
      * Sets the component presentation type.
      *
      * @param scaletype - The component presentation type to set.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setScaleType(scaletype: ScaleType): ControllerOptions {
@@ -227,6 +229,7 @@ public class ControllerOptions {
      * Set playback rate.
      *
      * @param scaletype - The playback rate.
+     *
      * @return Type of ControllerOptions, return the instance itself.
      */
     public func setSpeedFactor(speed: Int32): ControllerOptions {
@@ -265,6 +268,11 @@ public class ControllerOptions {
      * Destroy current configuration.
      */
     public func destroy(): Unit {
+        for (frame in frames) {
+            if (let Some(pixel) <- frame.drawPixelMap) {
+                pixel.Release()
+            }
+        }
         this.frames = Array<GIFFrame>()
         this.loopFinish = funcOptionInt64ToUnit
         this.position = -1
@@ -280,16 +288,15 @@ public class ControllerOptions {
         }
 
         var newPixelMaps: ArrayList<PixelMap> = ArrayList<PixelMap>(frames.size)
-        for(i in 0..frames.size) {
+        for (i in 0..frames.size) {
             let frame: GIFFrame = frames[i]
-            match(frame.drawPixelMap){
+            match (frame.drawPixelMap) {
                 case Some(v) => continue
                 case None => ()
             }
 
             let initializationOptions: InitializationOptions = InitializationOptions(
-                size: Size(height: Int32(frame.dims.height), width: Int32(frame.dims.width))
-            )
+                size: Size(height: Int32(frame.dims.height), width: Int32(frame.dims.width)))
             let patchBuffer: Array<UInt8> = frame.patch
             let pixelMap: PixelMap = createPixelMap(patchBuffer, initializationOptions)
 

@@ -52,7 +52,8 @@ public func parse(stream: UInt8TypedArray, schema: Schema, result: Schema, par: 
     return result
 }
 
-func parseGIFSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, result: Schema, par: Schema): Schema {
+func parseGIFSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, result: Schema,
+    par: Schema): Schema {
     var parent: GIFSchema = GIFSchema()
     if (par.getTypeCode() == 0) {
         parent = (par as GIFSchema).getOrThrow()
@@ -63,7 +64,8 @@ func parseGIFSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, S
     return result
 }
 
-func parseImageSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, result: Schema, par: Schema): Schema {
+func parseImageSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>,
+    result: Schema, par: Schema): Schema {
     var parent: ImageSchema = ImageSchema()
     if (par.getTypeCode() == 4) {
         parent = (par as ImageSchema).getOrThrow()
@@ -84,7 +86,8 @@ func parseImageSchema(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema,
  *
  * @return Type of Schema. Parse the data in the binary stream of gif and encapsulate it into a schema structure.
  */
-public func parse(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, res: Schema, par: Schema): Schema {
+public func parse(stream: UInt8TypedArray, schema: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, res: Schema,
+    par: Schema): Schema {
     var result: Schema = res
     var parent: Schema = par
     if (par.getTypeCode() == -1) {
@@ -130,7 +133,8 @@ public func conditional(schema: Schema, conditionFunc: (UInt8TypedArray) -> Bool
  *              @param result - Type of Schema.
  *              @param parent - Type of Schema.
  */
-public func conditional(schema: Schema, conditionFunc: (UInt8TypedArray, Schema, Schema) -> Bool): (UInt8TypedArray, Schema, Schema) -> Unit {
+public func conditional(schema: Schema, conditionFunc: (UInt8TypedArray, Schema, Schema) -> Bool): (UInt8TypedArray,
+    Schema, Schema) -> Unit {
     func conditionalInside(stream: UInt8TypedArray, result: Schema, parent: Schema): Unit {
         if (conditionFunc(stream, result, parent)) {
             parse(stream, schema, result, parent)
@@ -138,7 +142,6 @@ public func conditional(schema: Schema, conditionFunc: (UInt8TypedArray, Schema,
     }
     return conditionalInside
 }
-
 
 /**
  * Process the data in the binary stream of gif using the schema data processing flow.
@@ -151,7 +154,8 @@ public func conditional(schema: Schema, conditionFunc: (UInt8TypedArray, Schema,
  *              @param result - Type of Schema.
  *              @param parent - Type of Schema.
  */
-public func conditional(gct: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, conditionFunc: (Schema) -> Bool, isImage!: Bool = false): (UInt8TypedArray, Schema, Schema) -> Unit {
+public func conditional(gct: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, conditionFunc: (Schema) -> Bool,
+    isImage!: Bool = false): (UInt8TypedArray, Schema, Schema) -> Unit {
     func conditionalInside(stream: UInt8TypedArray, result: Schema, parent: Schema): Unit {
         if (isImage && conditionFunc(parent)) {
             parse(stream, gct, parent, parent)
@@ -174,7 +178,6 @@ public func conditional(gct: (UInt8TypedArray, Schema, Schema) -> Array<UInt8>, 
  */
 public func loop(schema: Array<UInt8>, continueFunc: (UInt8TypedArray) -> Bool): (UInt8TypedArray, Schema) -> Unit {
     func loopInside(stream: UInt8TypedArray, result: Schema): Unit {
-
         var lastStreamPos: Int64 = stream.pos
         while (continueFunc(stream)) {
             var newParent: Schema = Schema()
@@ -188,4 +191,46 @@ public func loop(schema: Array<UInt8>, continueFunc: (UInt8TypedArray) -> Bool):
         }
     }
     return loopInside
+}
+
+/**
+ * Process GIFFrame arrays, only handle GIFFrame with no value for patches, and generate patches after processing.
+ * When the parameter patchFrame is passed into the GIFFrame processing function,
+ * it is processed according to the incoming logic; Otherwise, the logic processing of the generatePatch function.
+ *
+ * @param frames - Type of Array<GIFFrame>. The GIFFrame array to be processed.
+ * @param patchFrame - Type of Option<((GIFFrame) -> Array<UInt8>)>. Customized GIFFrame processing function.
+ *
+ * @return Type of Array<GIFFrame>. The processed result.
+ */
+public func prePatchGIF(frames: Array<GIFFrame>, patchFrame: ?((GIFFrame) -> Array<UInt8>)): Array<GIFFrame> {
+    if (frames.size <= 0) {
+        return frames
+    }
+
+    let emptyImage: GIFFrame = GIFFrame()
+    var newFrames: Array<GIFFrame> = Array<GIFFrame>(frames.size, item: emptyImage)
+    var index: Int64 = 0
+
+    for (i in 0..frames.size) {
+        let frame: GIFFrame = frames[i]
+        if (frame.patch.size > 0) {
+            continue
+        }
+        match (patchFrame) {
+            case Some(v) =>
+                frame.patch = v(frame)
+                frame.colorTable = Array<UInt8>()
+                frame.pixels = Array<UInt8>()
+                frame.transparentIndex = -1
+            case None =>
+                frame.patch = generatePatch(frame, flagSwapRB: true)
+                frame.colorTable = Array<UInt8>()
+                frame.pixels = Array<UInt8>()
+                frame.transparentIndex = -1
+        }
+        newFrames[index] = frame
+        index++
+    }
+    return newFrames.slice(0, index)
 }
