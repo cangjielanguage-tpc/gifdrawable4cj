@@ -180,7 +180,7 @@ public class GIFComponent {
         clearHeight = max(clearHeight, max(canvasHeight, g1Height))
 
         // When reloading the animation, clear the canvas first to prevent the animation from overlapping again
-        this.canvasContext.setTransform(0, 0, 0, 0, 0, 0)
+        this.canvasContext.setTransform(1, 0, 0, 1, 0, 0)
         this.canvasContext.clearRect(0.0, 0.0, clearWidth, clearHeight)
 
         this.scaleW = this.canvasWidth / (this.g1Width * 1.0)
