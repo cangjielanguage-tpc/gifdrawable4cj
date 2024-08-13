@@ -174,15 +174,13 @@ public func decompressFrames(parsedGif: GIFSchema, buildImagePatches: Bool): Arr
         if (frame.getTypeCode() == 1 && (i + 1) < len) {
             for (next in (i + 1)..len) {
                 if (frames[next].getTypeCode() == 4) {
-                    res.append(decompressFrame(frame, frames[i + 1], gct, buildImagePatches))
-                    i++
-                    index++
+                    res.append(decompressFrame(frame, frames[next], gct, buildImagePatches))
+                    i = next
                     break
                 }
             }
         } else if (frame.getTypeCode() == 4) {
             res.append(decompressFrame(schema, frame, gct, buildImagePatches))
-            index++
         }
         i++
     }
