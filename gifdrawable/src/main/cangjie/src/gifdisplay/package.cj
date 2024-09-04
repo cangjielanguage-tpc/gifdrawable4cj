@@ -23,6 +23,7 @@ internal import ohos.bundle_manager.*
 internal import ohos.request.agent.Progress as AgentProgress
 internal import ohos.request.agent.Config
 internal import ohos.request.agent.Task
+internal import ohos.request.agent.State as AgentState
 internal import ohos.request.agent.create
 internal import ohos.request.agent.Action
 

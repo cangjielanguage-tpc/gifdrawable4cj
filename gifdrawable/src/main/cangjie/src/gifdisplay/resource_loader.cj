@@ -30,7 +30,7 @@ public class ResourceLoader {
      *
      * @return Array<UInt8> The media file content corresponding to the resource ID value
      */
-    public static func loadMedia(resId: UInt32, context: Option<AbilityContext>): Array<UInt8> {
+    public static func loadMedia(resId: Int32, context: Option<AbilityContext>): Array<UInt8> {
         if (let Some(v) <- context) {
             let stageContext = getStageContext(v)
             let rm: ResourceManager = ResourceManager.getResourceManager(stageContext)
@@ -91,45 +91,14 @@ public class ResourceLoader {
         if (let Some(v) <- context) {
             let stageContext = getStageContext(v)
             var task: Task = create(stageContext, downloadConfig)
+            let downloadPath = downloadConfig.saveas ?? ""
 
-            task.on(
-                "progress",
-                {
-                    progress: AgentProgress =>
-                    var sum: Int64 = 0
-                    for (i in 0..progress.sizes.size) {
-                        sum += progress.sizes[i]
-                    }
-                    let percent = floor(Float64(progress.processed / sum))
-                    let str: String = (percent * 100.0).toString() + "%"
-                    if (let Some(v) <- model.progressCallBack) {
-                        v(str)
-                    }
-                }
-            )
-
-            task.on(
-                "completed",
-                {
-                    progress: AgentProgress =>
-                    let downloadPath = downloadConfig.saveas ?? ""
-                    let buf: Array<Byte> = FileUtils.getInstance().readFile(downloadPath)
-                    onCompleteFunction(buf)
-                    FileUtils.getInstance().deleteFile(downloadPath)
-                }
-            )
-
-            task.on("pause", {progress =>})
-
-            task.on("remove", {progress =>})
-
-            task.on(
-                "failed",
-                {
-                    progress: AgentProgress => onErrorFunction(
-                        "[downloadDataWithContext]: DownloadClient Download task fail.")
-                }
-            )
+            var createCallback: ProgressCallback = ProgressCallback(downloadPath, onCompleteFunction, onErrorFunction)
+            task.on("progress", createCallback)
+            task.on("completed", createCallback)
+            task.on("failed", createCallback)
+            task.on("pause", createCallback)
+            task.on("remove", createCallback)
 
             task.start()
         } else {
@@ -171,6 +140,30 @@ public class ResourceLoader {
             metered: true
         )
         return downloadConfig
+    }
+}
+
+class ProgressCallback <: Callback1Argument<AgentProgress> {
+    var downloadPath: String
+    var onCompleteFunction: (Array<Byte>) -> Unit
+    var onErrorFunction: (String) -> Unit
+
+    public init(path: String, completeFunc: (Array<Byte>) -> Unit, errorFunc: (String) -> Unit) {
+        this.downloadPath = path
+        this.onCompleteFunction = completeFunc
+        this.onErrorFunction = errorFunc
+    }
+
+    public open func invoke(progress: AgentProgress) {
+        match (progress.state) {
+        	case COMPLETE =>
+                let buf: Array<Byte> = FileUtils.getInstance().readFile(downloadPath)
+                onCompleteFunction(buf)
+                FileUtils.getInstance().deleteFile(downloadPath)
+            case FAILED =>
+                onErrorFunction("[downloadDataWithContext]: DownloadClient Download task fail.")
+            case _ => ()
+        }
     }
 }
 

@@ -131,11 +131,6 @@ public class GIFComponent {
         this.whetherWaitSize(Option<Bool>.None)
     }
 
-    func aboutToAppear() {
-        this.canvasReady = false
-        this.whetherWaitSize(true)
-    }
-
     func whetherWaitSize(drawFirst: Option<Bool>) {
         if (this.canvasWidth <= 0.0 || this.canvasHeight <= 0.0) {
             if (let Some(v) <- drawFirst) {
@@ -146,15 +141,20 @@ public class GIFComponent {
         }
     }
 
-    func aboutToDisappear() {
+    protected override func aboutToAppear() {
+        this.canvasReady = false
+        this.whetherWaitSize(true)
+    }
+
+    protected override func aboutToDisappear() {
         if (let Some(v) <- this.timer) {
             v.cancel()
         }
     }
 
-    func onPageShow(): Unit {}
+    protected override func onPageShow(): Unit {}
 
-    func onPageHide(): Unit {}
+    protected override func onPageHide(): Unit {}
 
     private func readyParseGIF(): Unit {
         if (this.model.getFrames().size <= 0) {
