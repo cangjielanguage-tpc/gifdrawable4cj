@@ -1,5 +1,5 @@
-/**
- * Created on 2024/7/23
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
 package ohos_app_cangjie_entry
 
