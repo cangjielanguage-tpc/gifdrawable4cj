@@ -1,3 +1,6 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+ */
 package ohos_app_cangjie_entry
 
 import ohos.state_manage.*
@@ -18,7 +21,13 @@ class MyView {
                 Button("基础功能展示界面").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
                     .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
                     .onClick {
+                        Router.push(url: "TestAbility")
+                    }
 
+                Button("性能测试界面").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
+                    .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
+                    .onClick {
+                        Router.push(url: "TestPerformance")
                     }
 
             }.width(100.percent)

@@ -9,3 +9,9 @@
 local.properties
 .clang-format
 .hvigor/
+oh-package-lock.json5
+**/*.lock
+gifdrawable/BuildProfile.ets
+oh_modules/
+
+build-profile.json5

@@ -1,3 +1,6 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+ */
 package ohos_app_cangjie_entry
 
 public var globalAbilityContext: Option<AbilityContext> = Option<AbilityContext>.None

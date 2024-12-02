@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.10-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.13-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-90.9%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -109,7 +109,8 @@ GIF图片内部结构图（主要部分）
 4. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 gifdrawable = {path = "../../../../gifdrawable/src/main/cangjie", version = "1.0.0"}
 ```shell
 [dependencies]
-  gifdrawable = {path = "../../../../gifdrawable/src/main/cangjie", version = "1.0.0"}
+  [dependencies.gifdrawable]
+    path = "../../../../gifdrawable/src/main/cangjie"
 ```
 5. 在项目中引用
 ```cangjie
@@ -227,9 +228,9 @@ model.setScaleType(ScaleType.FIT_START)
 ## 约束与限制
 在下述版本验证通过：
 
-DevEco Studio: 5.0.3.700
+DevEco Studio: 5.0.3.910
 
-Cangjie support Plugin: 5.0.3.800
+Cangjie support Plugin: 5.0.3.906
 
 ## 开源协议
 
