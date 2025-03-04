@@ -15,3 +15,6 @@ gifdrawable/BuildProfile.ets
 oh_modules/
 
 build-profile.json5
+oh-package-lock.json5
+**/cjpm.lock
+/.bitfun

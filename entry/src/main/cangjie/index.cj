@@ -10,7 +10,7 @@ import ohos.state_macro_manage.*
 @Entry
 @Component
 class MyView {
-    
+
     func build() {
         Row {
             Column {

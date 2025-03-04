@@ -21,13 +21,13 @@
     path = "../../../../gifdrawable/src/main/cangjie"
 
 [package]
-  cjc-version = "0.53.13"
+  cjc-version = "0.53.18"
   compile-option = ""
   description = "CangjieUI Application"
   link-option = ""
   name = "ohos_app_cangjie_entry"
   output-type = "dynamic"
-  src-dir = "src"
+  src-dir = "."
   target-dir = ""
   version = "1.0.0"
   [package.package-configuration]
@@ -39,5 +39,5 @@
     lto = ""
   [profile.customized-option]
     debug = "-g -Woff all"
-    release = "--fast-math -O2 -Woff all"
+    release = "--fast-math -O2 -s -Woff all"
   [profile.test]
