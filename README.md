@@ -228,8 +228,8 @@ model.setScaleType(ScaleType.FIT_START)
 ## 约束与限制
 在下述版本验证通过：
 
-DevEco Studio 5.0.2 Release(5.0.7.200)
-Cangjie Support Plugin 5.0.7.100
+DevEco Studio 5.0.3 Release(5.0.9.300)      
+Cangjie Support Plugin 5.0.9.100      
 Cangjie Compiler: 0.53.18 (cjnative)
 
 ## 开源协议
