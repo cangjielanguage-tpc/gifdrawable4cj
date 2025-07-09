@@ -44,7 +44,7 @@ public class UnescapeBuffer {
 
         var runes: Array<Rune> = s.toRuneArray()
         let len: Int64 = runes.size
-        var out: Array<UInt32> = Array<UInt32>(len, item: 0)
+        var out: Array<UInt32> = Array<UInt32>(len, repeat: 0)
 
         var index: Int64 = 0
         var outIndex: Int64 = 0

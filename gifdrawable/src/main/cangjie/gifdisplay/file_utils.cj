@@ -336,7 +336,7 @@ public class FileUtils {
         }
         try {
             let len: Int64 = FileFs.stat(fd).size
-            buf = Array<Byte>(len, item: 0)
+            buf = Array<Byte>(len, repeat: 0)
             FileFs.read(fd, buf)
         } catch (e: Exception) {
             AppLog.info(err + e.message)

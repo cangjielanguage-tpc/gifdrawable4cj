@@ -22,10 +22,10 @@ public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Arra
     var nullCode: Int64 = -1
     var npix: Int64 = pixelCount
 
-    var dstPixels: Array<UInt8> = Array<UInt8>(pixelCount, item: 0)
-    var prefix: Array<Int32> = Array<Int32>(MAX_STACK_SIZE, item: 0)
-    var suffix: Array<UInt8> = Array<UInt8>(MAX_STACK_SIZE, item: 0)
-    var pixelStack: Array<UInt8> = Array<UInt8>(MAX_STACK_SIZE + 1, item: 0)
+    var dstPixels: Array<UInt8> = Array<UInt8>(pixelCount, repeat: 0)
+    var prefix: Array<Int32> = Array<Int32>(MAX_STACK_SIZE, repeat: 0)
+    var suffix: Array<UInt8> = Array<UInt8>(MAX_STACK_SIZE, repeat: 0)
+    var pixelStack: Array<UInt8> = Array<UInt8>(MAX_STACK_SIZE + 1, repeat: 0)
 
     var data_size: UInt8 = minCodeSize
     var clear: Int32 = 1 << Int32(data_size)
@@ -41,7 +41,7 @@ public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Arra
 
     code = Int64(clear)
     for (i in 0..code) {
-        suffix.set(i, UInt8(i))
+        suffix[i] = UInt8(i)
     }
 
     var datum: Int32 = 0
@@ -92,7 +92,7 @@ public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Arra
             in_code = code
 
             if (code == Int64(available)) {
-                pixelStack.set(top, UInt8(first))
+                pixelStack[top] = UInt8(first)
                 top++
                 code = old_code
             }
@@ -105,12 +105,12 @@ public func lzw(minCodeSize: UInt8, data: Array<UInt8>, pixelCount: Int64): Arra
 
             first = Int64(suffix[code] & 0xff)
 
-            pixelStack.set(top, UInt8(first))
+            pixelStack[top] = UInt8(first)
             top++
 
             if (Int64(available) < MAX_STACK_SIZE) {
-                prefix.set(Int64(available), Int32(old_code))
-                suffix.set(Int64(available), UInt8(first))
+                prefix[Int64(available)] = Int32(old_code)
+                suffix[Int64(available)] = UInt8(first)
                 available++
 
                 if ((available & code_mask) == 0 && Int64(available) < MAX_STACK_SIZE) {

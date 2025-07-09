@@ -126,7 +126,7 @@ public class GIFSchema <: Schema {
         var heightFunc = mUnit8.readUnsigned(true)
         lsd_height = heightFunc(mStream)
 
-        var paramArray: Array<Int64> = Array<Int64>([0, 0, 1, 3, 4, 0, 5, 3])
+        var paramArray: Array<Int64> = [0, 0, 1, 3, 4, 0, 5, 3]
         var bitArrayFunc = mUnit8.readBits(paramArray)
 
         var bitArray: Array<UInt8> = bitArrayFunc(mStream)
@@ -221,14 +221,14 @@ class SubBlocksSchema {
             if (mStream.pos + nextDataSize >= streamSize) {
                 var availableSize = streamSize - mStream.pos
                 var readBytesEndFunc = mUnit8.readBytes(availableSize)
-                chunks.appendAll(readBytesEndFunc(mStream))
+                chunks.add(all: readBytesEndFunc(mStream))
                 total += availableSize
                 break
             }
 
             var readBytesFunc = mUnit8.readBytes(nextDataSize)
 
-            chunks.appendAll(readBytesFunc(mStream))
+            chunks.add(all: readBytesFunc(mStream))
             total += nextDataSize
 
             var readByteFunc = mUnit8.readByte()
@@ -306,7 +306,7 @@ class GCESchema <: Schema {
         var sizeFunc = mUnit8.readByte()
         this.gce_byteSize = sizeFunc(mStream)
 
-        var paramArray: Array<Int64> = Array<Int64>([0, 3, 3, 3, 6, 0, 7, 0])
+        var paramArray: Array<Int64> = [0, 3, 3, 3, 6, 0, 7, 0]
         var bitArrayFunc = mUnit8.readBits(paramArray)
 
         var bitArray: Array<UInt8> = bitArrayFunc(mStream)
@@ -339,7 +339,7 @@ class GCESchema <: Schema {
         var terminatorFunc = mUnit8.readByte()
         this.gce_terminator = terminatorFunc(mStream)
 
-        result.framesArray.append(this)
+        result.framesArray.add(this)
     }
 
     /**
@@ -447,7 +447,7 @@ public class ImageSchema <: Schema {
         var heightFunc = mUnit8.readUnsigned(true)
         this.descriptor_height = heightFunc(mStream)
 
-        var paramArray: Array<Int64> = Array<Int64>([0, 0, 1, 0, 2, 0, 3, 2, 5, 3])
+        var paramArray: Array<Int64> = [0, 0, 1, 0, 2, 0, 3, 2, 5, 3]
         var bitArrayFunc = mUnit8.readBits(paramArray)
 
         var bitArray: Array<UInt8> = bitArrayFunc(mStream)
@@ -489,7 +489,7 @@ public class ImageSchema <: Schema {
 
         this._data_blocks = SubBlocksSchema.blocks(mStream)
 
-        result.framesArray.append(this)
+        result.framesArray.add(this)
     }
 
     func totalOrFunc(parent: Schema): Int64 {
@@ -581,7 +581,7 @@ class TextSchema <: Schema {
 
         this.text_blocks = SubBlocksSchema.blocks(mStream)
 
-        result.framesArray.append(this)
+        result.framesArray.add(this)
     }
 
     func preDataFunc(stream: UInt8TypedArray, parent: Schema) {
@@ -660,7 +660,7 @@ class ApplicationSchema <: Schema {
 
         this.application_blocks = SubBlocksSchema.blocks(mStream)
 
-        result.framesArray.append(this)
+        result.framesArray.add(this)
     }
 
     func idFunc(stream: UInt8TypedArray, parent: Schema): String {
@@ -729,7 +729,7 @@ class CommentSchema <: Schema {
 
         this.comment_blocks = SubBlocksSchema.blocks(mStream)
 
-        result.framesArray.append(this)
+        result.framesArray.add(this)
     }
 
     /**

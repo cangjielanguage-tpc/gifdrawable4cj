@@ -60,7 +60,7 @@ public class SparkMD5ArrayBuffer <: SparkMD5 {
         }
 
         if ((i - 64) < length) {
-            this._buffer = Array<UInt8>(buff.slice(i - 64, buff.size))
+            this._buffer = buff.slice(i - 64, buff.size)
         } else {
             this._buffer = Array<UInt8>()
         }

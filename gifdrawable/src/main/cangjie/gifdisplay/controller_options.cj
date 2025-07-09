@@ -81,9 +81,9 @@ public class ControllerOptions {
         )
         try {
             let pixelList: Array<PixelMap> = imageSource.createPixelMapList(options: decodeOpts)
-            let delayTimes: Array<UInt32> = imageSource.getDelayTimeList()
+            let delayTimes: Array<Int32> = imageSource.getDelayTimeList()
             if (pixelList.size > 0) {
-                this.frames = Array<GIFFrame>(pixelList.size, item: GIFFrame())
+                this.frames = Array<GIFFrame>(pixelList.size, repeat: GIFFrame())
                 let pixelmap: PixelMap = pixelList[0]
                 let imageInfo: ImageInfo = pixelmap.getImageInfo()
                 for (i in 0..pixelList.size) {
@@ -300,7 +300,7 @@ public class ControllerOptions {
             let patchBuffer: Array<UInt8> = frame.patch
             let pixelMap: PixelMap = createPixelMap(patchBuffer, initializationOptions)
 
-            newPixelMaps.append(pixelMap)
+            newPixelMaps.add(pixelMap)
         }
         return newPixelMaps.toArray()
     }

@@ -253,7 +253,7 @@ public class GIFUnit8 {
                 total = totalFunc(result)
             }
 
-            let buffer: Array<UInt8> = Array<UInt8>(total * byteSize, item: 0)
+            let buffer: Array<UInt8> = Array<UInt8>(total * byteSize, repeat: 0)
             for (i in 0..total) {
                 let readBytesFunc = readBytes(byteSize)
                 let bytes: Array<UInt8> = readBytesFunc(stream)
@@ -277,12 +277,12 @@ public class GIFUnit8 {
         func readBitsR(stream: UInt8TypedArray) {
             var readByteFunc = readByte()
             var _byte = readByteFunc(stream)
-            var bits = Array<UInt8>(8, item: 0)
+            var bits = Array<UInt8>(8, repeat: 0)
             for (i in 0..8) {
                 bits[7 - i] = (_byte & 1 << i)
             }
             var returnSize = params.size / 2
-            var returnArray = Array<UInt8>(returnSize, item: 0)
+            var returnArray = Array<UInt8>(returnSize, repeat: 0)
             var m = 0
             for (n in 0..returnSize) {
                 var startIndex = params[m]

@@ -32,7 +32,7 @@ public func generatePatch(image: GIFFrame, flagSwapRB!: Bool = false): Array<UIn
     var pixels: Array<UInt8> = image.pixels
 
     var totalPixels: Int64 = pixels.size
-    var patchData: Array<UInt8> = Array<UInt8>(totalPixels * 4, item: 0)
+    var patchData: Array<UInt8> = Array<UInt8>(totalPixels * 4, repeat: 0)
 
     var colorTable: Array<UInt8> = image.colorTable
     let colorTableLen: Int64 = colorTable.size
@@ -55,13 +55,13 @@ public func generatePatch(image: GIFFrame, flagSwapRB!: Bool = false): Array<UIn
         }
 
         if (flagSwapRB) {
-            patchData.set(pos, color2)
-            patchData.set(pos + 1, color1)
-            patchData.set(pos + 2, color0)
+            patchData[pos] = color2
+            patchData[pos + 1] = color1
+            patchData[pos + 2] = color0
         } else {
-            patchData.set(pos, color0)
-            patchData.set(pos + 1, color1)
-            patchData.set(pos + 2, color2)
+            patchData[pos] = color0
+            patchData[pos + 1] = color1
+            patchData[pos + 2] = color2
         }
 
         var num: UInt8 = 0
@@ -174,13 +174,13 @@ public func decompressFrames(parsedGif: GIFSchema, buildImagePatches: Bool): Arr
         if (frame.getTypeCode() == 1 && (i + 1) < len) {
             for (next in (i + 1)..len) {
                 if (frames[next].getTypeCode() == 4) {
-                    res.append(decompressFrame(frame, frames[next], gct, buildImagePatches))
+                    res.add(decompressFrame(frame, frames[next], gct, buildImagePatches))
                     i = next
                     break
                 }
             }
         } else if (frame.getTypeCode() == 4) {
-            res.append(decompressFrame(schema, frame, gct, buildImagePatches))
+            res.add(decompressFrame(schema, frame, gct, buildImagePatches))
         }
         i++
     }
@@ -220,7 +220,7 @@ public func parseBufferToFrame(arraybuffer: Array<UInt8>, patchRule: ?(Array<GIF
  * @return Type of Array<UInt8>. Cropped pixel array.
  */
 public func deinterlace(pixels: Array<UInt8>, width: Int64): Array<UInt8> {
-    var newPixels: Array<UInt8> = Array<UInt8>(pixels.size, item: 0)
+    var newPixels: Array<UInt8> = Array<UInt8>(pixels.size, repeat: 0)
     var rows: Int64 = pixels.size / width
 
     var quyu: Int64 = pixels.size % width

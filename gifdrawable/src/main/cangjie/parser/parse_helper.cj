@@ -209,7 +209,7 @@ public func prePatchGIF(frames: Array<GIFFrame>, patchFrame: ?((GIFFrame) -> Arr
     }
 
     let emptyImage: GIFFrame = GIFFrame()
-    var newFrames: Array<GIFFrame> = Array<GIFFrame>(frames.size, item: emptyImage)
+    var newFrames: Array<GIFFrame> = Array<GIFFrame>(frames.size, repeat: emptyImage)
     var index: Int64 = 0
 
     for (i in 0..frames.size) {

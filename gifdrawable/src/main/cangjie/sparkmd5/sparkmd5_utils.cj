@@ -164,7 +164,7 @@ func md5cycle(x: Array<Int32>, k: Array<Int32>): Unit {
 
 @OverflowWrapping
 func md5blk(s: Array<Rune>): Array<Int32> {
-    var md5blks: Array<Int32> = Array<Int32>(16, item: 0)
+    var md5blks: Array<Int32> = Array<Int32>(16, repeat: 0)
     for (i in 0..64 : 4) {
         md5blks[i >> 2] = Int32(UInt32(s[i])) + (Int32(UInt32(s[i + 1])) << 8) + (Int32(UInt32(s[i + 2])) << 16) + (Int32(UInt32(s[i +
                 3])) << 24)
@@ -173,7 +173,7 @@ func md5blk(s: Array<Rune>): Array<Int32> {
 }
 
 func md5blk_array(a: Array<UInt8>): Array<Int32> {
-    var md5blks: Array<Int32> = Array<Int32>(15, item: 0)
+    var md5blks: Array<Int32> = Array<Int32>(15, repeat: 0)
     for (i in 0..64 : 4) {
         md5blks[i >> 2] = Int32(a[i]) + (Int32(a[i + 1]) << 8) + (Int32(a[i + 2]) << 16) + (Int32(a[i + 3]) << 24)
     }
@@ -198,7 +198,7 @@ func md51(str: String): Array<Int32> {
     if (tailSize < 16) {
         tailSize = 16
     }
-    var tail: Array<Int32> = Array<Int32>(tailSize, item: 0)
+    var tail: Array<Int32> = Array<Int32>(tailSize, repeat: 0)
 
     i = 0
     while (i < length) {
@@ -224,13 +224,13 @@ func md51(str: String): Array<Int32> {
         case Some(mds) =>
             let groupNumber: Int64 = mds.groupNumber()
             if (groupNumber >= 2) {
-                let loStr: String = mds.matchStr(2)
+                let loStr: String = mds.matchString(2)
                 if (!loStr.isEmpty()) {
                     lo = Int32.parse("0X" + loStr)
                 }
             }
             if (groupNumber >= 1) {
-                let hiStr: String = mds.matchStr(1)
+                let hiStr: String = mds.matchString(1)
                 if (!hiStr.isEmpty()) {
                     hi = Int32.parse("0X" + hiStr)
                 }
@@ -268,7 +268,7 @@ func md51_array(a: Array<UInt8>): Array<Int32> {
     if (tailSize < 16) {
         tailSize = 16
     }
-    var tail: Array<Int32> = Array<Int32>(tailSize, item: 0)
+    var tail: Array<Int32> = Array<Int32>(tailSize, repeat: 0)
 
     i = 0
     while (i < length) {
@@ -296,13 +296,13 @@ func md51_array(a: Array<UInt8>): Array<Int32> {
         case Some(mds) =>
             let groupNumber: Int64 = mds.groupNumber()
             if (groupNumber >= 2) {
-                let loStr: String = mds.matchStr(2)
+                let loStr: String = mds.matchString(2)
                 if (!loStr.isEmpty()) {
                     lo = Int32.parse("0X" + loStr)
                 }
             }
             if (groupNumber >= 1) {
-                let hiStr: String = mds.matchStr(1)
+                let hiStr: String = mds.matchString(1)
                 if (!hiStr.isEmpty()) {
                     hi = Int32.parse("0X" + hiStr)
                 }
@@ -328,7 +328,7 @@ func rhex(n: Int32): String {
 
 func hex(x: Array<Int32>): String {
     let len: Int64 = x.size
-    let res: Array<String> = Array<String>(len, item: "")
+    let res: Array<String> = Array<String>(len, repeat: "")
     for (i in 0..len) {
         res[i] = rhex(x[i])
     }
@@ -348,7 +348,7 @@ func toUtf8(src: String) {
 func utf8Str2ArrayBuffer(str: String): Array<UInt8> {
     var buff: Array<Rune> = str.toRuneArray()
     var length: Int64 = buff.size
-    var arr: Array<UInt8> = Array<UInt8>(length, item: 0)
+    var arr: Array<UInt8> = Array<UInt8>(length, repeat: 0)
 
     for (i in 0..length) {
         arr[i] = changUInt32ToUInt8(UInt32(str[i]))
@@ -366,7 +366,7 @@ func arrayBuffer2Utf8Str(buff: Array<UInt8>): String {
 }
 
 func concatenateArrayBuffers(first: Array<UInt8>, second: Array<UInt8>): Array<UInt8> {
-    var result: Array<UInt8> = Array<UInt8>(first.size + second.size, item: 0)
+    var result: Array<UInt8> = Array<UInt8>(first.size + second.size, repeat: 0)
 
     first.copyTo(result, 0, 0, first.size)
     second.copyTo(result, 0, first.size, second.size)
@@ -380,7 +380,7 @@ func hexToBinaryString(hex: String): String {
     var length: Int64 = buf.size
 
     for (x in 0..(length - 1) : 2) {
-        bytes.append(Rune(UInt32.parse("0X" + String(buf[x..(x + 2)]))))
+        bytes.add(Rune(UInt32.parse("0X" + String(buf[x..(x + 2)]))))
     }
     return String(bytes.toArray())
 }

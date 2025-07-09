@@ -117,7 +117,7 @@ public open class SparkMD5 {
         if (tailSize < 16) {
             tailSize = 16
         }
-        var tail: Array<Int32> = Array<Int32>(tailSize, item: 0)
+        var tail: Array<Int32> = Array<Int32>(tailSize, repeat: 0)
         var ret: String = ""
 
         for (i in 0..length) {
@@ -216,13 +216,13 @@ public open class SparkMD5 {
             case Some(mds) =>
                 let groupNumber: Int64 = mds.groupNumber()
                 if (groupNumber >= 2) {
-                    let loStr: String = mds.matchStr(2)
+                    let loStr: String = mds.matchString(2)
                     if (!loStr.isEmpty()) {
                         lo = Int32.parse("0X" + loStr)
                     }
                 }
                 if (groupNumber >= 1) {
-                    let hiStr: String = mds.matchStr(1)
+                    let hiStr: String = mds.matchString(1)
                     if (!hiStr.isEmpty()) {
                         hi = Int32.parse("0X" + hiStr)
                     }
