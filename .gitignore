@@ -18,3 +18,5 @@ build-profile.json5
 oh-package-lock.json5
 **/cjpm.lock
 /.bitfun
+**/IDL_Dependencies_List~
+**/build-script-cache

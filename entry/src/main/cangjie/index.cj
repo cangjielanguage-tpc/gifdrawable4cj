@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
- */
 package ohos_app_cangjie_entry
 
 import ohos.state_manage.*
@@ -9,7 +6,7 @@ import ohos.state_macro_manage.*
 // 主界面
 @Entry
 @Component
-class MyView {
+class EntryView {
 
     func build() {
         Row {
